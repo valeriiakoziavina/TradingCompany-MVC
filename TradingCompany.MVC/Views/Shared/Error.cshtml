@@ -1,0 +1,13 @@
+@model ErrorViewModel
+@{
+    ViewData["Title"] = "Помилка";
+}
+
+<div class="card">
+    <h1>Помилка</h1>
+    <p class="text-error">Під час обробки запиту сталася помилка.</p>
+    @if (!string.IsNullOrEmpty(Model.RequestId))
+    {
+        <p class="muted">Код запиту: @Model.RequestId</p>
+    }
+</div>

@@ -1,0 +1,20 @@
+@model HomeViewModel
+@{
+    ViewData["Title"] = "Головна";
+}
+
+<div class="card">
+    <h1>Головна сторінка</h1>
+    <p>Вітаємо, <strong>@Model.FullName</strong> (@Model.Login)</p>
+    <p class="muted">Роль: @Model.RoleName</p>
+
+    @if (Model.IsDeliveryManager)
+    {
+        <p>Відкрийте сторінку замовлень, щоб працювати з доставкою.</p>
+        <a class="btn btn-primary" asp-controller="Delivery" asp-action="Index">Замовлення на доставку</a>
+    }
+    else
+    {
+        <p class="text-error">@Model.AccessMessage</p>
+    }
+</div>

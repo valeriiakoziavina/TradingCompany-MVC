@@ -1,0 +1,63 @@
+@model CreateWaybillViewModel
+@{
+    ViewData["Title"] = "Нова накладна";
+}
+
+<div class="card card-medium">
+    <h1>Накладна для замовлення @Model.OrderNumber</h1>
+    <p class="muted">@Model.CustomerName · @Model.TotalAmount.ToString("N2") грн</p>
+
+    <form asp-action="CreateWaybill" method="post" novalidate>
+        <div asp-validation-summary="ModelOnly" class="text-error"></div>
+
+        <input type="hidden" asp-for="OrderId" />
+        <input type="hidden" asp-for="OrderNumber" />
+        <input type="hidden" asp-for="CustomerName" />
+        <input type="hidden" asp-for="TotalAmount" />
+
+        <div class="field">
+            <label asp-for="WaybillNumber"></label>
+            <input asp-for="WaybillNumber" />
+            <span asp-validation-for="WaybillNumber" class="text-error"></span>
+        </div>
+
+        <div class="field">
+            <label asp-for="PaymentType"></label>
+            <select asp-for="PaymentType" asp-items="@(new SelectList(CreateWaybillViewModel.PaymentTypes))">
+                <option value="">— виберіть —</option>
+            </select>
+            <span asp-validation-for="PaymentType" class="text-error"></span>
+        </div>
+
+        <div class="field">
+            <label asp-for="DeliveryMethod"></label>
+            <select asp-for="DeliveryMethod" asp-items="@(new SelectList(CreateWaybillViewModel.DeliveryMethods))">
+                <option value="">— виберіть —</option>
+            </select>
+            <span asp-validation-for="DeliveryMethod" class="text-error"></span>
+        </div>
+
+        <div class="field">
+            <label asp-for="City"></label>
+            <input asp-for="City" />
+            <span asp-validation-for="City" class="text-error"></span>
+        </div>
+
+        <div class="field">
+            <label asp-for="DeliveryAddress"></label>
+            <input asp-for="DeliveryAddress" />
+            <span asp-validation-for="DeliveryAddress" class="text-error"></span>
+        </div>
+
+        <div class="field">
+            <label asp-for="Notes"></label>
+            <textarea asp-for="Notes" rows="3"></textarea>
+            <span asp-validation-for="Notes" class="text-error"></span>
+        </div>
+
+        <div class="buttons">
+            <button type="submit" class="btn btn-primary">Створити</button>
+            <a class="btn" asp-action="Index">Скасувати</a>
+        </div>
+    </form>
+</div>

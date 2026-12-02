@@ -1,0 +1,107 @@
+@model DeliveryOrdersPageViewModel
+@{
+    ViewData["Title"] = "Замовлення на доставку";
+}
+
+<h1>Замовлення на доставку</h1>
+
+@if (TempData[TradingCompany.MVC.Controllers.DeliveryController.SuccessKey] is string success)
+{
+    <div class="alert alert-success">@success</div>
+}
+@if (TempData[TradingCompany.MVC.Controllers.DeliveryController.ErrorKey] is string error)
+{
+    <div class="alert alert-error">@error</div>
+}
+
+<form asp-action="Index" method="get" class="card filters" novalidate>
+    <div class="field wide">
+        <label asp-for="Filter.SearchText"></label>
+        <input asp-for="Filter.SearchText" />
+        <span asp-validation-for="Filter.SearchText" class="text-error"></span>
+    </div>
+    <div class="field">
+        <label asp-for="Filter.DateFrom"></label>
+        <input asp-for="Filter.DateFrom" />
+    </div>
+    <div class="field">
+        <label asp-for="Filter.DateTo"></label>
+        <input asp-for="Filter.DateTo" />
+        <span asp-validation-for="Filter.DateTo" class="text-error"></span>
+    </div>
+    <div class="field">
+        <label asp-for="Filter.StatusId"></label>
+        <select asp-for="Filter.StatusId" asp-items="Model.Statuses">
+            <option value="">Усі статуси</option>
+        </select>
+    </div>
+    <div class="field">
+        <label asp-for="Filter.SortBy"></label>
+        <select asp-for="Filter.SortBy" asp-items="Model.SortOptions"></select>
+    </div>
+    <div class="field checkbox">
+        <label><input asp-for="Filter.Descending" /> за спаданням</label>
+    </div>
+    <div class="field buttons">
+        <button type="submit" class="btn btn-primary">Застосувати</button>
+        <a class="btn" asp-action="Index">Скинути</a>
+    </div>
+</form>
+
+<div asp-validation-summary="ModelOnly" class="text-error"></div>
+
+<p class="muted">Показано: @Model.Orders.Count з @Model.TotalCount</p>
+
+<table class="grid">
+    <thead>
+        <tr>
+            <th>№ замовлення</th>
+            <th>Дата</th>
+            <th>Клієнт</th>
+            <th>Сума, грн</th>
+            <th>Накладна</th>
+            <th>Місто</th>
+            <th>Статус</th>
+            <th>Дії</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var order in Model.Orders)
+        {
+            <tr>
+                <td>@order.OrderNumber</td>
+                <td>@order.OrderDate.ToString("dd.MM.yyyy")</td>
+                <td>@order.CustomerName<br /><span class="muted">@order.CustomerPhone</span></td>
+                <td class="num">@order.TotalAmount.ToString("N2")</td>
+                <td>@order.WaybillNumber</td>
+                <td>@order.City</td>
+                <td>
+                    <span class="@order.StatusCssClass">@order.StatusName</span>
+                    @if (order.DispatchedAt is { } dispatched)
+                    {
+                        <br /><span class="muted">@dispatched.ToString("dd.MM.yyyy HH:mm")</span>
+                    }
+                </td>
+                <td class="actions">
+                    @if (order.CanCreateWaybill)
+                    {
+                        <a class="btn btn-primary btn-small" asp-action="CreateWaybill" asp-route-orderId="@order.OrderId">Створити накладну</a>
+                    }
+                    @if (order.CanConfirmDispatch)
+                    {
+                        <form asp-action="ConfirmDispatch" method="post" class="inline"
+                              onsubmit="return confirm('Підтвердити відправлення замовлення @order.OrderNumber?');">
+                            <input type="hidden" name="shipmentId" value="@order.ShipmentId" />
+                            <input type="hidden" name="orderNumber" value="@order.OrderNumber" />
+                            <button type="submit" class="btn btn-small">Підтвердити відправлення</button>
+                        </form>
+                    }
+                </td>
+            </tr>
+        }
+        @if (Model.Orders.Count == 0)
+        {
+            <tr><td colspan="8" class="muted">Замовлень не знайдено.</td></tr>
+        }
+    </tbody>
+</table>
